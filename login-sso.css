@@ -1,0 +1,48 @@
+/* Optional login page for servers where everyone uses single sign-on or Quick
+   Connect. It hides the password form, so do not load it otherwise.
+   Load it after netflix.css. */
+#loginPage .manualLoginForm,
+#loginPage .btnForgotPassword {
+  display: none;
+}
+/* What is left sits in the middle of the page */
+#loginPage:not(.hide) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+/* The login message, with the sign-on button, comes before Quick Connect */
+#loginPage .readOnlyContent {
+  display: flex;
+  flex-direction: column;
+}
+#loginPage .loginDisclaimerContainer {
+  order: -1;
+  margin: 0 0 0.6rem;
+}
+#loginPage .loginDisclaimer {
+  width: 100%;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.7);
+}
+#loginPage .loginDisclaimer form {
+  max-width: none;
+}
+#loginPage .loginDisclaimer .emby-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+#loginPage .loginLogo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  filter: brightness(0) invert(1); /* white, whatever its colour */
+}
