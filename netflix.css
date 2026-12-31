@@ -835,6 +835,14 @@ html[data-theme="dark"] {
   height: 4px;
   background: rgba(255, 255, 255, 0.35) !important;
 }
+/* On posters the bar floats over the artwork, away from the edges */
+.cardImageContainer .itemProgressBar {
+  margin: 0 10px 10px;
+}
+/* The rating badge of Jellyfin Enhanced sits in that corner: move it above */
+.card:has(.itemProgressBar) .rating-overlay-container {
+  margin-bottom: 14px;
+}
 #indexPage .itemProgressBarForeground,
 .libraryPage .itemProgressBarForeground,
 #itemDetailPage .itemProgressBarForeground,
