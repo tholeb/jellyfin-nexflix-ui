@@ -1,0 +1,1067 @@
+/* Netflix-like look for Jellyfin 12 and its dark theme.
+   Load it from Dashboard > Branding > Custom CSS with:
+   @import url("https://cdn.jsdelivr.net/gh/tholeb/jellyfin-nexflix-ui@master/netflix.css");
+   To change a setting, set it again in :root below that line. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* 1. SETTINGS - the values to play with */
+:root {
+  --nf-red: #e50914;        /* progress bars, reviews, sign-in button */
+  --nf-bg: #141414;
+  --nf-hover-scale: 1.06;   /* poster zoom on hover, 1 = off */
+  --nf-bar-opacity: 0.88;   /* top bar background when scrolled, 0 to 1 */
+  --nf-menu-width: 19rem;   /* dropdown next to the avatar */
+  --nf-logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 410 96'%3E%3Cpath fill='%23e50914' d='M22.8 95.3Q13.3 95.3 8.2 89.1Q3 82.9 1.3 69.1L14.1 66.2Q14.9 73.4 17 76.8Q19.1 80.2 22.9 80.2Q26.7 80.2 28.7 76.4Q30.7 72.5 30.7 65.3V17.1H18.4V2H43.4V64.9Q43.4 79.2 38 87.3Q32.6 95.3 22.8 95.3ZM54 94V2H102.2V16.9H66.8V40H99.5V54.9H66.8V79.1H104V94ZM111.6 94V2H124.5V79.1H157.3V94ZM164.4 94V2H177.2V79.1H210.1V94ZM247.4 56.3V94H234.6V56.3L212.7 2H226.2L240.9 40.9L255.7 2H269.2ZM287.6 16.9V45.4H319V60.2H287.6V94H274.8V2H320V16.9ZM327.6 94V2H340.4V94ZM388.9 94 362.2 23.2Q363 33.5 363 39.7V94H351.6V2H366.2L393.3 73.4Q392.5 63.6 392.5 55.5V2H403.9V94Z'/%3E%3C/svg%3E"); /* about 4 times wider than tall */
+  --nf-logo-height: 1.9rem;
+  --nf-hero-top: 5.2rem;    /* space above the home banner */
+  --nf-hero-height: max(26rem, calc(100vh - 11.5rem));
+
+  --nf-radius: 8px;         /* poster corners */
+  --nf-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --nf-font: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 2. TYPE AND BACKGROUND */
+body,
+html[data-theme="dark"] .MuiTypography-root,
+html[data-theme="dark"] header.MuiAppBar-root .MuiChip-root,
+html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiButton-root,
+#slides-container {
+  font-family: var(--nf-font) !important;
+}
+html[data-theme="dark"] .backgroundContainer:not(.withBackdrop) {
+  background-color: var(--nf-bg);
+}
+.sectionTitle {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* White instead of Jellyfin's blue: its dark theme reads these colors */
+html[data-theme="dark"] {
+  --jf-palette-primary-main: #fff;
+  --jf-palette-primary-mainChannel: 255 255 255;
+  --jf-palette-primary-light: #fff;
+  --jf-palette-primary-dark: #d0d0d0;
+  --jf-palette-primary-contrastText: #141414;
+  --jf-palette-secondary-main: #fff;
+  --jf-palette-secondary-mainChannel: 255 255 255;
+  --jf-palette-secondary-contrastText: #141414;
+  accent-color: var(--nf-red);
+}
+/* The few places where the blue is written out */
+.mdl-spinner > div,
+.progressring-spiner {
+  border-color: var(--nf-red) !important;
+}
+.iconOsdProgressInner,
+progress::-webkit-progress-value {
+  background: var(--nf-red);
+}
+progress::-moz-progress-bar {
+  background: var(--nf-red);
+}
+.mdl-switch__input:checked + .mdl-switch__label + .mdl-switch__trackContainer > .mdl-switch__track {
+  background: rgba(255, 255, 255, 0.4);
+}
+.mdl-switch__input:checked + .mdl-switch__label + .mdl-switch__trackContainer > .mdl-switch__thumb {
+  background: #fff;
+}
+.listItemImageButton:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.listItemIcon:not(.listItemIcon-transparent) {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+html[data-theme="dark"] .MuiAvatar-colorDefault {
+  background-color: var(--nf-red);
+}
+/* Cards without a picture */
+[class*="defaultCardBackground"] {
+  background-color: #2a2a2a;
+}
+
+/* Fields, menus and dialogs */
+.checkboxIcon {
+  color: #141414;
+}
+.searchfields-icon {
+  align-self: center;
+  margin-bottom: 0;
+}
+.emby-input,
+.emby-textarea,
+.emby-select-withcolor,
+.checkboxOutline,
+.raised {
+  border-radius: 6px;
+}
+.actionSheet,
+.dialog:not(.dialog-fullscreen, .dialog-fullscreen-lowres),
+.toast,
+html[data-theme="dark"] :is(.MuiMenu-paper, .MuiPopover-paper, .MuiDialog-paper) {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px !important;
+  background: rgba(20, 20, 20, 0.97);
+}
+#searchTextInput {
+  padding: 0.6em 0.9em;
+  font-size: 1.3rem;
+}
+
+/* 3. TOP BAR - links on the left, avatar on the right */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type {
+  min-height: 64px;
+}
+html[data-theme="dark"] header.MuiAppBar-root {
+  box-shadow: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent) !important;
+}
+/* Soft dark background that fades in once you scroll */
+html[data-theme="dark"] header.MuiAppBar-root::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(20, 20, 20, var(--nf-bar-opacity));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transition: opacity 0.3s var(--nf-ease);
+}
+html[data-theme="dark"] header.MuiAppBar-root.MuiPaper-elevation1::before {
+  opacity: 1;
+}
+/* Newer browsers follow the page scroll directly */
+@supports (animation-timeline: scroll()) {
+  html[data-theme="dark"] header.MuiAppBar-root::before {
+    animation: nf-bar-fade linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 80px;
+  }
+}
+@keyframes nf-bar-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiStack-root:first-of-type {
+  position: static;
+  transform: none;
+  padding: 0;
+  border: 0 !important;
+  box-shadow: none;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiStack-root:first-of-type > .MuiButton-root {
+  padding: 0.5rem 1rem;
+  border-radius: 50px;
+  text-transform: none;
+  font: 500 0.95rem/1.25 var(--nf-font);
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiStack-root:first-of-type > .MuiButton-root:hover {
+  color: #fff;
+  background: transparent;
+}
+/* The page you are on */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiStack-root:first-of-type > .MuiButton-root.MuiButton-colorPrimary {
+  color: #fff;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.22);
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiStack-root:first-of-type > .MuiButton-root:not(:first-child) .MuiButton-startIcon {
+  margin: 0 0.45rem 0 0;
+}
+/* Your logo takes the place of the server name and leads home */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiStack-root:first-of-type > .MuiButton-root:first-child,
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiStack-root:first-of-type > .MuiButton-root:first-child:hover {
+  flex: none;
+  width: calc(var(--nf-logo-height) * 4.274);
+  min-width: 0;
+  height: var(--nf-logo-height);
+  margin-right: 1rem;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0; /* the server name stays readable for screen readers */
+  background: var(--nf-logo) left center / contain no-repeat !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiStack-root:first-of-type > .MuiButton-root:first-child .MuiButton-startIcon {
+  display: none;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:has([aria-controls="app-user-menu"]) {
+  order: 2;
+  position: relative;
+  z-index: 4; /* the avatar stays clickable above the open menu's area */
+  margin: 0 2.4rem 0 auto !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:has([aria-controls="app-user-menu"]) .MuiIconButton-root,
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:has([aria-controls="app-user-menu"]) .MuiAvatar-root {
+  border-radius: 4px !important;
+}
+
+/* 4. DROPDOWN - the other icon buttons of the top bar, Jellyfin's and the
+   plugins', move into a menu under the arrow next to the avatar.
+   Active streams, SyncPlay, Play on and Search stay in the bar (4b). */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 3.3%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: var(--nf-menu-width);
+  margin: 0 !important;
+  padding: calc(64px + 0.5rem) 0 0.5rem;
+  pointer-events: none;
+}
+/* the arrow */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 3rem;
+  height: 64px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: width 0s 0.35s, height 0s 0.35s;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='white'/%3E%3C/svg%3E") right 0.9rem top 29px / 10px no-repeat;
+}
+/* While open, the whole area around the menu keeps it open, and it waits a
+   moment before closing, so the mouse can take any path */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a):is(:hover:not(:has(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]):hover)), :has(:focus-visible:not(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]))))::before {
+  width: calc(100% + 1rem);
+  height: calc(100% + 1rem);
+  transition-delay: 0s;
+}
+/* the panel */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 64px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(20, 20, 20, 0.97);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) > *,
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a)::after {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--nf-ease) 0.25s;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a):is(:hover:not(:has(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]):hover)), :has(:focus-visible:not(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"])))) > *,
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a):is(:hover:not(:has(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]):hover)), :has(:focus-visible:not(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]))))::after {
+  transition-delay: 0s;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a):is(:hover:not(:has(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]):hover)), :has(:focus-visible:not(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"])))) > *,
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a):is(:hover:not(:has(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]):hover)), :has(:focus-visible:not(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]))))::after {
+  opacity: 1;
+  pointer-events: auto;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) :is(.MuiIconButton-root, .headerButton) {
+  position: relative !important;
+  visibility: visible !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0.9rem;
+  width: 100% !important;
+  height: 2.75rem !important;
+  margin: 0 !important;
+  padding: 0 1rem !important;
+  border-radius: 0 !important;
+  font: 500 0.95rem/1.2 var(--nf-font) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  text-align: start;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) :is(.MuiIconButton-root, .headerButton):hover,
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) :is(.MuiIconButton-root, .headerButton):focus-visible {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a):is(:hover:not(:has(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]):hover)), :has(:focus-visible:not(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"])))) :is(.MuiIconButton-root, .headerButton) {
+  pointer-events: auto !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a):not(:is(:hover:not(:has(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]):hover)), :has(:focus-visible:not(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]))))) :is(.MuiIconButton-root, .headerButton):not(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"])) {
+  pointer-events: none !important;
+}
+/* Pointing at the avatar opens it too */
+@media (hover: hover) {
+  html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type:has(> .MuiBox-root:hover [aria-controls="app-user-menu"]) > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) > *,
+  html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type:has(> .MuiBox-root:hover [aria-controls="app-user-menu"]) > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a)::after {
+    opacity: 1;
+    transition-delay: 0s;
+  }
+  html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type:has(> .MuiBox-root:hover [aria-controls="app-user-menu"]) > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a)::before {
+    width: calc(100% + 1rem);
+    height: calc(100% + 1rem);
+    transition-delay: 0s;
+  }
+}
+/* Names, in the user's own language */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) :is(.MuiIconButton-root, .headerButton)[title]::after {
+  content: attr(title);
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) :is(.MuiIconButton-root, .headerButton)[aria-label]::after {
+  content: attr(aria-label);
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) :is(.MuiIconButton-root, .headerButton)[data-header-label]::after {
+  content: attr(data-header-label);
+}
+/* Jellyfin Enhanced: stack its buttons too, and skip its own "More" button */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) > .je-header-buttons-tray {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) > .je-header-buttons-tray > div {
+  display: contents !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) #je-native-tabs-separator {
+  display: none !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) .je-header-launcher.headerButton {
+  display: none !important;
+}
+/* The names are already there, no tooltip on top of the next line */
+body:has(header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):hover) .MuiTooltip-popper {
+  display: none !important;
+}
+
+/* 4b. ALWAYS VISIBLE - active streams (Jellyfin Enhanced), SyncPlay, Play on
+   and Search sit left of the avatar. --nf-slot counts from the avatar. */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) :is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]) {
+  --nf-slot: 0;
+  position: absolute !important;
+  top: calc(32px - 1.375rem);
+  left: auto;
+  right: calc(3rem + 40px + var(--nf-slot) * 2.75rem);
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  clip-path: none !important;
+  justify-content: center !important;
+  gap: 0;
+  width: 2.75rem !important;
+  min-width: 0;
+  height: 2.75rem !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  color: #fff !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) :is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"])::after {
+  content: none !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) [aria-controls^="app-remote-play"]:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]) {
+  --nf-slot: 1;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) [aria-controls="app-sync-play-menu"]:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]) {
+  --nf-slot: 2;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) #je-active-streams:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]) {
+  --nf-slot: 3;
+}
+/* No gap when SyncPlay is off */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):not(:has([aria-controls="app-sync-play-menu"])) #je-active-streams:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]) {
+  --nf-slot: 2;
+}
+/* While casting, Play on is a wide button with the device name: icon only */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) > .MuiBox-root:has([aria-controls="app-remote-play-active-menu"]) {
+  opacity: 1 !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) [aria-controls="app-remote-play-active-menu"]:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]) {
+  font-size: 0 !important;
+  color: var(--nf-red) !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) [aria-controls="app-remote-play-active-menu"] .MuiButton-startIcon {
+  margin: 0;
+}
+/* Jellyfin Enhanced keeps its buttons in one tray: hide them one by one, so
+   active streams can stay out */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) > .je-header-buttons-tray {
+  position: static;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) > .je-header-buttons-tray .headerButton:not(#je-active-streams) {
+  opacity: 0;
+  transition: opacity 0.2s var(--nf-ease) 0.25s;
+}
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a):is(:hover:not(:has(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]):hover)), :has(:focus-visible:not(:is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"])))) > .je-header-buttons-tray .headerButton:not(#je-active-streams) {
+  opacity: 1 !important;
+  transition-delay: 0s;
+}
+@media (hover: hover) {
+  html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type:has(> .MuiBox-root:hover [aria-controls="app-user-menu"]) > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) > .je-header-buttons-tray .headerButton:not(#je-active-streams) {
+    opacity: 1 !important;
+    transition-delay: 0s;
+  }
+}
+/* Keep the links clear of them */
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiStack-root:first-of-type {
+  margin-right: 12rem;
+}
+
+/* 4c. USER MENU - Jellyfin's own avatar menu (profile, settings, dashboard,
+   sign out...) continues the dropdown. Jellyfin keeps it in the page while it
+   is closed, so it only has to be shown. Browsers without anchor positioning
+   skip this part; there, click the avatar as usual. */
+@supports (anchor-name: --nf-menu) {
+  html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) {
+    anchor-name: --nf-menu;
+  }
+  html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a)::after {
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+  }
+  html[data-theme="dark"] #app-user-menu.MuiModal-hidden .MuiMenu-paper {
+    position: fixed;
+    position-anchor: --nf-menu;
+    top: anchor(bottom) !important;
+    right: anchor(right) !important;
+    bottom: auto !important;
+    left: auto !important;
+    box-sizing: border-box;
+    width: var(--nf-menu-width) !important;
+    max-width: none;
+    margin: 0;
+    padding: 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 0 0 8px 8px !important;
+    background: rgba(20, 20, 20, 0.97) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+    transform: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: opacity 0.2s var(--nf-ease) 0.25s, visibility 0s 0.45s !important;
+  }
+  html[data-theme="dark"] #app-user-menu.MuiModal-hidden .MuiMenuItem-root {
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.4rem 1rem;
+    white-space: normal; /* long names wrap instead of being cut */
+    border-radius: 0 !important;
+    font: 500 0.95rem/1.2 var(--nf-font);
+    color: rgba(255, 255, 255, 0.8);
+  }
+  html[data-theme="dark"] #app-user-menu.MuiModal-hidden .MuiMenuItem-root:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12) !important;
+  }
+  html[data-theme="dark"] #app-user-menu.MuiModal-hidden .MuiMenuItem-root .MuiSvgIcon-root {
+    color: inherit !important;
+  }
+  html[data-theme="dark"] #app-user-menu.MuiModal-hidden .MuiListItemIcon-root {
+    min-width: 0;
+    margin-right: 0.9rem;
+    color: inherit;
+  }
+  html[data-theme="dark"] #app-user-menu.MuiModal-hidden .MuiListItemText-primary {
+    font: inherit;
+  }
+  /* Shown with the arrow, the avatar, or while the mouse is on it */
+  html[data-theme="dark"] body:has(header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:hover):not(:has(header.MuiAppBar-root > .MuiToolbar-root:first-of-type :is(#je-active-streams, [aria-controls="app-sync-play-menu"], [aria-controls^="app-remote-play"], a[href*="#/search"]):hover)) #app-user-menu.MuiModal-hidden .MuiMenu-paper,
+  html[data-theme="dark"] body:has(header.MuiAppBar-root > .MuiToolbar-root:first-of-type [aria-controls="app-user-menu"]:hover) #app-user-menu.MuiModal-hidden .MuiMenu-paper,
+  html[data-theme="dark"] #app-user-menu.MuiModal-hidden .MuiMenu-paper:hover {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition-delay: 0s !important;
+  }
+  html[data-theme="dark"] body:has(#app-user-menu.MuiModal-hidden .MuiPaper-root:hover) header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) > *,
+  html[data-theme="dark"] body:has(#app-user-menu.MuiModal-hidden .MuiPaper-root:hover) header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a)::after,
+  html[data-theme="dark"] body:has(#app-user-menu.MuiModal-hidden .MuiPaper-root:hover) header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) > .je-header-buttons-tray .headerButton:not(#je-active-streams) {
+    opacity: 1 !important;
+    transition-delay: 0s;
+  }
+  html[data-theme="dark"] body:has(#app-user-menu.MuiModal-hidden .MuiPaper-root:hover) header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a)::before {
+    width: calc(100% + 1rem);
+    height: calc(100% + 1rem);
+    transition-delay: 0s;
+  }
+  /* With a mouse, clicking the avatar keeps this menu instead of opening
+     Jellyfin's own copy. Touch and keyboard still open that one. */
+  @media (hover: hover) and (pointer: fine) {
+    html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) ~ .MuiBox-root:has([aria-controls="app-user-menu"]) {
+      cursor: pointer;
+    }
+    html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiBox-root:not(:has([aria-controls="app-user-menu"])):has(button, a) ~ .MuiBox-root:has([aria-controls="app-user-menu"]) [aria-controls="app-user-menu"] {
+      pointer-events: none;
+    }
+  }
+}
+
+/* 5. HOME BANNER (Media Bar plugin, any of its three layouts) */
+html body #slides-container .play-button {
+  order: -1;
+  background: #fff !important;
+  color: #000 !important;
+}
+html body #slides-container :is(.play-button, .trailer-button, .detail-button) {
+  width: auto;
+  height: 3rem;
+  padding: 0 1.4rem !important;
+  border-radius: 50px !important;
+  font: 700 1.05rem/1 var(--nf-font) !important;
+}
+html body #slides-container .trailer-button {
+  background: rgba(110, 110, 110, 0.6) !important;
+  color: #fff;
+}
+html body #slides-container .detail-button {
+  background: rgba(110, 110, 110, 0.6) !important;
+  border: 0 !important;
+  color: #fff !important;
+}
+/* Room for the words from tablet size up; phones keep the (i) icon */
+@media (min-width: 768px) {
+  html body #slides-container .detail-button::before {
+    content: "More info";
+    font: inherit;
+  }
+  html body #slides-container .detail-button:lang(fr)::before {
+    content: "Plus d'infos";
+  }
+}
+@media (max-width: 767px) {
+  html body #slides-container .detail-button {
+    width: 3.5rem;
+    padding: 0 !important;
+  }
+}
+html body #slides-container .favorite-button {
+  width: 3rem;
+  height: 3rem;
+  background: rgba(110, 110, 110, 0.6) !important;
+  border: 0 !important;
+}
+html body #slides-container :is(.star-rating-container, .critic-rating, .runTime, .date) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #fff;
+  font-size: 1rem;
+}
+html body #slides-container .age-rating {
+  padding: 1px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.85rem;
+}
+html body #slides-container .separator-icon {
+  width: auto !important;
+  margin: 0 0.6rem;
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+/* Big rounded card on desktop */
+@media (min-width: 900px) {
+  /* Media Bar reserves its room with a margin on the rows; the page does it here */
+  .layout-desktop body:has(#slides-container:not([style*="display: none"])) #indexPage {
+    padding-top: calc(var(--nf-hero-top) + var(--nf-hero-height) + 1.8rem - var(--slideshow-page-offset, 0px)) !important;
+  }
+  .layout-desktop .homeSectionsContainer {
+    margin-top: 0 !important;
+  }
+  .layout-desktop body #slides-container {
+    /* Media Bar measures from these two: the content ends where the card ends */
+    --slideshow-height: var(--nf-hero-height);
+    --slideshow-content-top: var(--nf-hero-height);
+    --slideshow-gutter: 2.4rem;
+    top: var(--nf-hero-top);
+    left: 3.3%;
+    width: 93.4%;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+  .layout-desktop body #slides-container :is(.backdrop-container, .backdrop-overlay, .gradient-overlay, .plate) {
+    border-radius: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .layout-desktop body #slides-container .backdrop-overlay {
+    background: transparent;
+  }
+  .layout-desktop body #slides-container:not(.layout-plate) .gradient-overlay {
+    background:
+      linear-gradient(to right, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.25) 45%, transparent 65%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 45%);
+  }
+  /* Logo, facts, text and buttons stacked in the bottom left corner */
+  .layout-desktop body #slides-container .slide-content {
+    bottom: 2.4rem;
+    max-height: calc(100% - 4.8rem);
+  }
+  .layout-desktop body #slides-container .logo {
+    filter: none;
+  }
+  .layout-desktop body #slides-container:not(.layout-plate) .plot {
+    max-width: 42rem;
+    font-size: 1.15rem;
+    line-height: 1.45;
+  }
+  .layout-desktop body #slides-container .button-container {
+    gap: 0.75rem;
+  }
+  .layout-desktop body #slides-container :is(.play-button, .detail-button) {
+    flex: none;
+    width: auto;
+    white-space: nowrap;
+  }
+  /* Dots in the bottom right corner, arrows above them on hover */
+  .layout-desktop body #slides-container .dots-container {
+    bottom: 1.6rem;
+    left: auto;
+    right: 2.4rem;
+  }
+  .layout-desktop body #slides-container .arrow {
+    top: auto !important; /* the plugin sets it inline */
+    bottom: 3.6rem !important;
+    transform: none;
+  }
+  .layout-desktop body #slides-container :is(.pause-button, .volume-toggle, .ss-settings-toggle) {
+    top: 1.6rem;
+  }
+  .layout-desktop body #slides-container :is(.pause-button, .volume-toggle, .ss-settings-toggle) i {
+    font-size: 1.5rem;
+  }
+  .layout-desktop body #slides-container .pause-button {
+    right: 1.8rem;
+  }
+  .layout-desktop body #slides-container .volume-toggle {
+    right: 4.6rem;
+  }
+  .layout-desktop body #slides-container .ss-settings-toggle {
+    right: 7.4rem;
+  }
+}
+
+/* 6. ROWS AND POSTERS */
+html[data-theme="dark"] {
+  --jf-card-borderRadius: var(--nf-radius);
+}
+.cardContent,
+.cardImageContainer,
+.cardOverlayContainer,
+.cardPadder,
+.blurhash-canvas,
+.listItemImage {
+  border-radius: var(--nf-radius) !important;
+}
+.itemsContainer > .card > .cardBox {
+  margin-left: 0 !important;
+  margin-right: 0.55em !important;
+}
+/* Rows start exactly under the banner's left edge */
+.layout-desktop .homeSectionsContainer {
+  padding: 0 !important;
+}
+.layout-desktop .homeSectionsContainer .sectionTitle {
+  margin-left: 0 !important;
+}
+/* Posters already show their title; episodes and wide pictures keep theirs */
+.homeSectionsContainer .overflowPortraitCard .cardText,
+.homeSectionsContainer .card[data-type="CollectionFolder"] .cardText {
+  display: none;
+}
+.cardTextCentered,
+.cardTextCentered > .textActionButton {
+  text-align: start !important;
+}
+.cardText {
+  padding-left: 0;
+  font-weight: 400;
+  font-size: 0.88em;
+  opacity: 0.65;
+}
+.cardText-first {
+  font-weight: 500;
+  font-size: 0.95em !important;
+}
+/* Upcoming rows of the Home Screen Sections plugin: a red tag on the poster,
+   then the date, the title and the episode */
+.homeSectionsContainer :is([class*="upcoming-"], .discover-card).overflowPortraitCard .cardText {
+  display: block;
+}
+[class*="upcoming-"].card .cardBox {
+  display: flex;
+  flex-direction: column;
+}
+[class*="upcoming-"].card .cardText {
+  order: 1;
+  padding-top: 0.15em;
+}
+[class*="upcoming-"].card .cardText-tertiary {
+  order: 0;
+  padding-top: 0.6em;
+  font-weight: 700;
+  font-size: 0.82em;
+  color: #fff;
+  opacity: 1;
+  white-space: normal; /* a date is never cut */
+}
+:is([class*="upcoming-"], .discover-card).card .cardText-first {
+  opacity: 0.9;
+}
+:is([class*="upcoming-"], .discover-card).card .textActionButton,
+:is([class*="upcoming-"], .discover-card).card .textActionButton:hover {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: inherit;
+  color: inherit;
+  background: none;
+}
+[class*="upcoming-"].card .cardScalable::before {
+  content: "Coming soon";
+  inset: auto auto 0 50%;
+  width: auto;
+  margin: 0;
+  padding: 0.25em 0.7em;
+  border: 0;
+  border-radius: 3px 3px 0 0;
+  transform: translateX(-50%);
+  font: 700 0.75rem/1.3 var(--nf-font);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  background: var(--nf-red);
+}
+:lang(fr) [class*="upcoming-"].card .cardScalable::before {
+  content: "Bientôt";
+}
+/* Discover rows of the same plugin: title, rating and year under the poster,
+   and a request button that is always there, not only under the mouse */
+.discover-card .cardText {
+  padding-top: 0.15em;
+}
+.discover-card .cardText-first {
+  padding-top: 0.5em;
+}
+.discover-card .cardText .textActionButton {
+  margin: 0;
+  padding: 0;
+  text-align: start;
+  font-weight: inherit;
+}
+.discover-card .cardOverlayContainer {
+  opacity: 1;
+}
+.discover-card:not(:hover, :focus-within) .cardOverlayContainer {
+  background-color: transparent !important;
+}
+.discover-card .discover-requestbutton {
+  margin: 0.5em;
+  padding: 0;
+  opacity: 1;
+}
+.discover-card .discover-requestbutton .cardOverlayButtonIcon {
+  color: #141414;
+  background: #fff !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: background-color 0.2s, color 0.2s;
+}
+.discover-card .discover-requestbutton:is(:hover, :focus-visible) .cardOverlayButtonIcon {
+  color: #fff;
+  background: var(--nf-red) !important;
+}
+/* Movie or Series label */
+.discover-card .cardScalable::before {
+  margin: 0.5rem;
+  padding: 0.2em 0.6em;
+  border-radius: 3px;
+  font: 600 0.72rem/1.3 var(--nf-font);
+  letter-spacing: 0;
+  text-transform: none;
+  pointer-events: none;
+  background: rgba(20, 20, 20, 0.75);
+}
+.discover-card:lang(fr) .discoverCard-movie::before {
+  content: "Film";
+}
+.discover-card:lang(fr) .discoverCard-tv::before {
+  content: "Série";
+}
+.cardContent.cardImageContainer {
+  box-shadow: none;
+}
+.cardOverlayContainer {
+  background-color: rgba(0, 0, 0, 0.35) !important;
+}
+@media (hover: hover) {
+  .layout-desktop .card .cardScalable {
+    transition: transform 0.3s var(--nf-ease), box-shadow 0.3s var(--nf-ease);
+  }
+  /* Jellyfin clips every card at its edges, which cut the zoomed corners */
+  .layout-desktop .card {
+    contain: layout style;
+  }
+  .layout-desktop .card:hover {
+    position: relative;
+    z-index: 2;
+  }
+  .layout-desktop .card:hover .cardScalable {
+    transform: scale(var(--nf-hover-scale));
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  }
+  /* Room for the zoom, so rows do not cut posters off */
+  .layout-desktop .emby-scroller:has(.card) {
+    padding-top: 1rem;
+    padding-bottom: 1.4rem;
+    margin-top: -1rem;
+    margin-bottom: -1.4rem;
+  }
+}
+#indexPage .itemProgressBar,
+.libraryPage .itemProgressBar,
+#itemDetailPage .itemProgressBar {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+#indexPage .itemProgressBarForeground,
+.libraryPage .itemProgressBarForeground,
+#itemDetailPage .itemProgressBarForeground,
+.playbackProgress > div,
+.mdl-slider-background-lower {
+  background-color: var(--nf-red) !important;
+}
+.mdl-slider::-webkit-slider-thumb {
+  background: var(--nf-red);
+}
+.mdl-slider::-moz-range-thumb {
+  background: var(--nf-red);
+}
+.countIndicator,
+.playedIndicator {
+  background: rgba(20, 20, 20, 0.75);
+  color: #fff;
+  border-radius: 4px !important;
+}
+
+/* 7. BUTTONS AND LOGIN */
+.raised.button-submit {
+  background: var(--nf-red) !important;
+  color: #fff !important;
+  box-shadow: none;
+}
+.raised.button-submit:hover {
+  background: #c11119 !important;
+}
+#loginPage :is(form, .readOnlyContent) {
+  max-width: 22em;
+}
+#loginPage .manualLoginForm {
+  padding: 1.5rem 1.2rem 0.6rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(20, 20, 20, 0.7);
+}
+#loginPage .readOnlyContent .emby-button {
+  margin-bottom: 0.8rem;
+}
+#loginPage .emby-input {
+  padding: 0.75em 1em;
+  background: rgba(22, 22, 22, 0.7);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* 8. MOVIE AND SHOW PAGES */
+#itemDetailPage .detailButton {
+  margin: 0 8px 0 0 !important;
+  padding: 8px !important;
+  border-radius: 50px;
+}
+#itemDetailPage .btnPlay {
+  background: #fff;
+  color: #141414 !important;
+}
+#itemDetailPage .btnPlay:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+/* Room for the word next to the icon; phones keep the icon */
+.layout-desktop #itemDetailPage .btnPlay {
+  margin-right: 12px !important;
+  padding: 0.4em 1.4em 0.4em 1em !important;
+}
+.layout-desktop #itemDetailPage .btnPlay .detailButton-content {
+  flex-direction: row;
+}
+.layout-desktop #itemDetailPage .btnPlay .detailButton-content::after {
+  content: "Play";
+  margin-left: 0.4em;
+  font: 700 0.9em/1 var(--nf-font);
+}
+.layout-desktop #itemDetailPage .btnPlay:lang(fr) .detailButton-content::after {
+  content: "Lire";
+}
+/* Jellyfin shows Replay once there is a position to resume from */
+.layout-desktop #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after {
+  content: "Resume";
+}
+.layout-desktop #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay:lang(fr) .detailButton-content::after {
+  content: "Reprendre";
+}
+.layout-desktop #itemDetailPage .detailButton:not(.btnPlay) {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid transparent !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.layout-desktop #itemDetailPage .detailButton:not(.btnPlay):hover {
+  background: rgba(255, 255, 255, 0.28);
+  color: #fff !important;
+  transform: none;
+}
+#itemDetailPage .itemName {
+  letter-spacing: -0.02em;
+}
+/* Reviews (Jellyfin Enhanced): acrylic cards, red instead of blue */
+body .tmdb-reviews-section .tmdb-review-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05)), rgba(20, 20, 20, 0.6);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 4px solid var(--nf-red);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+/* Reviews written on your server keep a mark of their own */
+body .tmdb-reviews-section .je-user-review-card {
+  border-left-color: #fff;
+}
+body .tmdb-reviews-section .je-user-review-card .je-user-avatar,
+body .tmdb-reviews-section .je-review-write-btn,
+body .tmdb-reviews-section .je-review-edit-btn {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+body .tmdb-reviews-section .je-review-write-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+body .tmdb-reviews-section .je-review-source {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+body .tmdb-reviews-section :is(.tmdb-review-toggle, .je-review-translate, .tmdb-review-text a) {
+  color: var(--nf-red) !important;
+  color: color-mix(in srgb, var(--nf-red) 72%, #fff) !important; /* lighter, to stay readable */
+}
+body .tmdb-reviews-section .tmdb-review-text blockquote {
+  border-left-color: var(--nf-red);
+}
+/* Jellyfin Enhanced fills these with the theme's main colour, white here, and
+   leaves their text white too */
+body :is(
+  .je-requests-tab.emby-button.active,
+  .je-issues-tab.emby-button.active,
+  .je-downloads-tab.emby-button.active,
+  .je-calendar-view-btn.active,
+  .je-request-watch-btn,
+  .je-requests-tab-badge,
+  .je-ls-avatar,
+  .je-ls-icon-btn.date:is(:hover, :focus-visible),
+  .je-as-broadcast-send
+) {
+  color: var(--jf-palette-primary-contrastText);
+}
+/* Full-width hero on desktop: artwork behind, title and buttons on top of it.
+   Only for movies, shows and episodes; albums and people keep their cover.
+   It does not wait for the artwork, which can take seconds: anything playable
+   gets it at once. Jellyfin draws the artwork in a fixed layer behind the page,
+   and only from 1000px wide. */
+@media (min-width: 1000px) {
+  /* Nothing to see until Jellyfin has the title: no empty band */
+  .layout-desktop #itemDetailPage:not(:has(.detailImageContainer .card)) .detailRibbon {
+    background: transparent !important;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) .backdropImage {
+    -webkit-filter: none;
+    filter: none;
+    background-position: center 20%;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) .backgroundContainer.withBackdrop {
+    opacity: 1;
+    background:
+      linear-gradient(to right, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.35) 45%, transparent 75%),
+      linear-gradient(to top, rgba(20, 20, 20, 0.95), rgba(20, 20, 20, 0.35) 45%, transparent 70%);
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage > .itemBackdrop,
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage .detailPagePrimaryContainer > .detailImageContainer {
+    display: none;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage .detailPageWrapperContainer {
+    background: transparent;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage > .detailLogo {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 28vw;
+    height: 16vh;
+    margin: 26vh 0 2vh 3.3%;
+    background-position: left bottom;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage > .detailLogo.hide + .detailPageWrapperContainer {
+    padding-top: 36vh;
+  }
+  /* The logo already is the title */
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage > .detailLogo:not(.hide) + .detailPageWrapperContainer .itemName.parentNameLast {
+    display: none !important;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage .detailRibbon {
+    flex-direction: column;
+    align-items: flex-start;
+    height: auto;
+    margin-top: 0;
+    padding: 0 3.3% !important;
+    background: transparent !important;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage .infoWrapper {
+    flex: none;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage .itemName.parentNameLast {
+    font-size: clamp(2rem, 3.6vw, 3.6rem);
+    font-weight: 700;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage .mainDetailButtons {
+    font-size: 125%;
+    margin: 1.1em 0 0.4em;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage .detailPagePrimaryContent,
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage .detailPageSecondaryContainer.padded-left {
+    padding-left: 3.3% !important;
+  }
+  /* Rows below the hero fade the artwork out as they scroll over it */
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage .detailPageSecondaryContainer {
+    background: linear-gradient(to bottom, transparent, #141414 14rem);
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage :is(.overview, .tagline, .trackSelections) {
+    max-width: 46em;
+  }
+  .layout-desktop body:has(#itemDetailPage:not(.hide) .detailImageContainer :is(.portraitCard, .backdropCard)):is(:has(.displayingBackdropImage), :has(#itemDetailPage:not(.hide) .btnPlay:not(.hide))) #itemDetailPage .overview {
+    line-height: 1.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-desktop .card:hover .cardScalable {
+    transform: none;
+  }
+}
