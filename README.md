@@ -2,6 +2,8 @@
 
 A dark, Netflix-like look for the Jellyfin 12 web client: a large banner, rows of posters, full-width movie pages and one menu next to your avatar.
 
+**[Try the interactive demo](https://tholeb.github.io/jellyfin-nexflix-ui/)**
+
 ![Home page](docs/home.jpg)
 
 ![Rows of posters](docs/rows.jpg)
@@ -81,7 +83,7 @@ None is required. The theme also styles these:
 
 ## Demo
 
-[`demo/index.html`](demo/index.html) is an interactive preview made with Claude. Download it and open it in a browser. It lets you try the settings and copy the result.
+The [demo page](https://tholeb.github.io/jellyfin-nexflix-ui/) is an interactive preview made with Claude. It lets you try the settings and copy the result. GitHub Pages serves it from [`docs/index.html`](docs/index.html).
 
 ![Demo page](docs/demo.jpg)
 
