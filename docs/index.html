@@ -249,6 +249,12 @@ html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiBu
 html[data-theme="dark"] .backgroundContainer:not(.withBackdrop) {
   background-color: var(--nf-bg);
 }
+/* The Leaving soon tab of Jellyfin Enhanced sits on a random picture from the
+   library: cover it with the plain background */
+html body .backgroundContainer.withBackdrop:has(~ div #indexPage:not(.hide) .tabContent.is-active .jellyfinenhanced.leavingsoon) {
+  background: var(--nf-bg) !important;
+  opacity: 1 !important;
+}
 .sectionTitle {
   font-weight: 700;
   letter-spacing: -0.01em;
